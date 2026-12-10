@@ -1,143 +1,758 @@
 
 let currentStep = 0;
-let attempts = 0;
+let noAttempts = 0;
+let editing = false;
+let declined = false;
 
 const answers = {
-    movie: "Avengers: Doomsday",
+    cinema: "",
     date: "",
     time: "",
-    drink: "",
-    snack: "",
-    after: "",
+    drinks: [],
+    popcorn: [],
+    snacks: [],
+    chocolates: [],
+    after: [],
     message: ""
 };
 
-const yesBtn = document.getElementById("yes-btn");
-const noBtn = document.getElementById("no-btn");
-const buttonArea = document.getElementById("button-area");
+const content = document.getElementById("content");
+const navigation = document.getElementById("navigation");
+const backBtn = document.getElementById("back-btn");
+const nextBtn = document.getElementById("next-btn");
 
-const noMessages = [
-    "Are you sure?",
-    "Really?",
-    "Think again!",
-    "Last chance!"
+const steps = [
+    "invitation",
+    "accepted",
+    "cinema",
+    "date",
+    "time",
+    "drinks",
+    "popcorn",
+    "snacks",
+    "chocolates",
+    "after",
+    "message",
+    "summary"
 ];
 
-// Move the No button
-noBtn.addEventListener("click", () => {
+const questions = {
 
-    if (attempts >= noMessages.length) {
-        document.getElementById("declined").hidden = false;
-        buttonArea.hidden = true;
-        buttonArea.style.display = "none";
-        return;
+    drinks: {
+        title: "What would you like to drink?",
+        emoji: "🥤"
+    },
+
+    popcorn: {
+        title: "How about some popcorn?",
+        emoji: "🍿"
+    },
+
+    snacks: {
+        title: "What snacks would you like?",
+        emoji: "🌭"
+    },
+
+    chocolates: {
+        title: "Something sweet?",
+        emoji: "🍫"
     }
 
-    noBtn.textContent = noMessages[attempts];
+};
 
-    noBtn.style.position = "absolute";
+function render() {
 
-    const maxX = buttonArea.clientWidth - noBtn.offsetWidth;
-    const maxY = buttonArea.clientHeight - noBtn.offsetHeight;
+    const step = steps[currentStep];
 
-    const x = attempts % 2 === 0 ? maxX : 0;
-    const y = maxY;
+    content.replaceChildren();
 
-    noBtn.style.left = `${Math.max(0, x)}px`;
-    noBtn.style.top = `${Math.max(0, y)}px`;
+    navigation.hidden = false;
 
-    attempts++;
+    backBtn.hidden = false;
 
-});
+    nextBtn.disabled = false;
 
-// Accept invitation
-yesBtn.addEventListener("click", () => {
-    celebrate();
-    nextStep();
-});
-
-// Navigate between questions
-function nextStep() {
-
-    document
-        .getElementById(`step-${currentStep}`)
-        .classList.remove("active");
-
-    currentStep++;
-
-    document
-        .getElementById(`step-${currentStep}`)
-        .classList.add("active");
+    nextBtn.textContent = editing
+        ? "Save changes"
+        : "Next →";
 
     document.getElementById("progress-bar").style.width =
-        `${(currentStep / 8) * 100}%`;
+        `${currentStep / (steps.length - 1) * 100}%`;
+
+    document.getElementById("step-counter").textContent =
+        `${currentStep + 1} / ${steps.length}`;
+
+    switch (step) {
+
+        case "invitation":
+            showInvitation();
+            break;
+
+        case "accepted":
+            showAccepted();
+            break;
+
+        case "cinema":
+            showCinema();
+            break;
+
+        case "date":
+            showChoices(
+                "When are we going?",
+                "📅",
+                "date",
+                [
+                    "Sunday, December 20",
+                    "Monday, December 21"
+                ]
+            );
+            break;
+
+        case "time":
+            showChoices(
+                "What time works best for you?",
+                "🕒",
+                "time",
+                [
+                    "Afternoon ☀️",
+                    "Evening 🌆",
+                    "Night 🌙"
+                ]
+            );
+            break;
+
+        case "drinks":
+        case "popcorn":
+        case "snacks":
+        case "chocolates":
+
+            showProducts(step);
+            break;
+
+        case "after":
+
+            showChoices(
+                "What should we do after the movie?",
+                "✨",
+                "after",
+                [
+                    "Go for dinner 🍕",
+                    "Get some ice cream 🍦",
+                    "Grab a coffee ☕",
+                    "Go for a walk 🌙",
+                    "Whatever you want 💚"
+                ],
+                true
+            );
+            break;
+
+        case "message":
+            showMessage();
+            break;
+
+        case "summary":
+            showSummary();
+            break;
+
+    }
+}
+
+// Invitation
+
+function showInvitation() {
+
+    navigation.hidden = true;
+
+    content.innerHTML = `
+        <img
+            class="poster"
+            src="assets/images/doomsday.webp"
+            alt="Avengers: Doomsday">
+
+        <h1>Will you watch Avengers: Doomsday with me?</h1>
+
+        <p class="subtitle">
+            Even the end of the world
+            would be better with you.
+        </p>
+
+        <div class="invitation-buttons">
+            <button id="yes-btn">Yes! 💚</button>
+            <button id="no-btn">No</button>
+        </div>
+
+        <button class="decline-link" id="decline-btn">
+            Maybe another time
+        </button>
+    `;
+
+    document.getElementById("yes-btn").onclick = () => {
+
+        celebrate();
+
+        currentStep = 1;
+
+        render();
+
+    };
+
+    const noBtn = document.getElementById("no-btn");
+
+    noBtn.onclick = () => {
+
+        const messages = [
+            "Are you sure?",
+            "Really?",
+            "Think again!"
+        ];
+
+        if (noAttempts >= messages.length) {
+
+            declineInvitation();
+
+            return;
+
+        }
+
+        noBtn.textContent = messages[noAttempts];
+
+        const area = noBtn.parentElement;
+
+        noBtn.style.position = "absolute";
+
+        const maxX = Math.max(
+            0,
+            area.clientWidth - noBtn.offsetWidth
+        );
+
+        noBtn.style.left =
+            `${noAttempts % 2 === 0 ? maxX : 0}px`;
+
+        noBtn.style.top = "65px";
+
+        noAttempts++;
+
+    };
+
+    document.getElementById("decline-btn").onclick =
+        declineInvitation;
 
 }
 
-// Save each answer
-function choose(key, value, button) {
+function declineInvitation() {
 
-    answers[key] = value;
+    declined = true;
 
-    button.classList.add("selected");
+    navigation.hidden = true;
 
-    button.closest(".step")
-        .querySelectorAll("button")
-        .forEach(btn => btn.disabled = true);
+    content.innerHTML = `
+        <div class="big-emoji">💚</div>
 
-    setTimeout(nextStep, 300);
+        <h1>No worries!</h1>
+
+        <p>Maybe another time.</p>
+
+        <button id="restart-btn">Start again</button>
+    `;
+
+    document.getElementById("restart-btn").onclick = () => {
+
+        declined = false;
+
+        currentStep = 0;
+
+        noAttempts = 0;
+
+        render();
+
+    };
 
 }
 
-// Generate the final summary
-function finish() {
+function showAccepted() {
 
-    answers.message = document.getElementById("message").value;
+    content.innerHTML = `
+        <div class="big-emoji">💚</div>
 
-    const summary = document.getElementById("summary");
+        <h1>I knew you'd say yes!</h1>
 
-    const details = [
-        ["🎬 Movie", answers.movie],
-        ["📅 Date", answers.date],
-        ["🕒 Time", answers.time],
-        ["🥤 Drink", answers.drink],
-        ["🍿 Snacks", answers.snack],
-        ["✨ After the movie", answers.after],
-        ["💌 Message", answers.message || "No message"]
-    ];
+        <p>Now, let's plan our movie date.</p>
 
-    summary.replaceChildren();
+        <p class="subtitle">
+            You choose. I'll take care of the rest.
+        </p>
+    `;
 
-    details.forEach(([label, value]) => {
+    backBtn.hidden = true;
 
-        const row = document.createElement("p");
-        const title = document.createElement("strong");
+    nextBtn.textContent = "Let's go! →";
 
-        title.textContent = label + ": ";
+}
 
-        row.append(title, document.createTextNode(value));
-        summary.appendChild(row);
+// Cinema
+
+function showCinema() {
+
+    content.innerHTML = `
+        <div class="big-emoji">🎬</div>
+
+        <h2>Which cinema would you prefer?</h2>
+
+        <p class="subtitle">
+            Choose our movie theater.
+        </p>
+
+        <div class="product-grid cinema-grid"
+             id="items"></div>
+    `;
+
+    cinemas.forEach(cinema => {
+
+        createProductCard(
+            cinema,
+            answers.cinema === cinema.name,
+            () => {
+
+                if (answers.cinema !== cinema.name) {
+
+                    answers.cinema = cinema.name;
+
+                    const menu = catalogs[cinema.name];
+
+                    [
+                        "drinks",
+                        "popcorn",
+                        "snacks",
+                        "chocolates"
+                    ].forEach(category => {
+
+                        answers[category] =
+                            answers[category].filter(name =>
+                                menu[category].some(
+                                    item => item.name === name
+                                )
+                            );
+
+                    });
+
+                }
+
+                render();
+
+            }
+        );
 
     });
 
-    console.log("Date confirmed:", answers);
-
-    nextStep();
-    celebrate();
+    nextBtn.disabled = !answers.cinema;
 
 }
 
-// Green confetti animation
+// Text choices
+
+function showChoices(title, emoji, key, options, multiple = false) {
+
+    content.innerHTML = `
+        <div class="big-emoji">${emoji}</div>
+
+        <h2>${title}</h2>
+
+        <p class="subtitle">
+            ${multiple
+                ? "Choose as many as you like."
+                : "Choose your favorite option."}
+        </p>
+
+        <div id="items" class="choice-list"></div>
+    `;
+
+    options.forEach(option => {
+
+        const button = document.createElement("button");
+
+        button.textContent = option;
+
+        const selected = multiple
+            ? answers[key].includes(option)
+            : answers[key] === option;
+
+        button.classList.toggle("selected", selected);
+
+        button.setAttribute("aria-pressed", selected);
+
+        button.onclick = () => {
+
+            if (multiple) {
+
+                toggleSelection(key, option);
+
+            } else {
+
+                answers[key] = option;
+
+            }
+
+            render();
+
+        };
+
+        document.getElementById("items")
+            .appendChild(button);
+
+    });
+
+    nextBtn.disabled = multiple
+        ? false
+        : !answers[key];
+
+    if (multiple) addSkipButton(key);
+
+}
+
+// Products
+
+function showProducts(category) {
+
+    const question = questions[category];
+
+    const menu = catalogs[answers.cinema];
+
+    if (!menu) {
+
+        currentStep = 2;
+
+        render();
+
+        return;
+
+    }
+
+    content.innerHTML = `
+        <div class="big-emoji">${question.emoji}</div>
+
+        <h2>${question.title}</h2>
+
+        <p class="subtitle">
+            Choose as many as you like.
+        </p>
+
+        <p class="subtitle">
+            ${answers.cinema} · Subject to availability
+        </p>
+
+        <div id="items" class="product-grid"></div>
+
+        <p class="selection-count">
+            ${answers[category].length} selected
+        </p>
+    `;
+
+    menu[category].forEach(product => {
+
+        createProductCard(
+            product,
+            answers[category].includes(product.name),
+            () => {
+
+                toggleSelection(
+                    category,
+                    product.name
+                );
+
+                render();
+
+            }
+        );
+
+    });
+
+    addSkipButton(category);
+
+}
+
+function createProductCard(product, selected, callback) {
+
+    const button = document.createElement("button");
+
+    button.className = "product-card";
+
+    button.classList.toggle("selected", selected);
+
+    button.setAttribute("aria-pressed", selected);
+
+    const image = document.createElement("img");
+
+    image.src = IMAGE_PATH + product.image;
+
+    image.alt = product.name;
+
+    image.loading = "lazy";
+
+    image.onerror = () => {
+
+        image.hidden = true;
+
+    };
+
+    const name = document.createElement("span");
+
+    name.textContent = product.name;
+
+    const check = document.createElement("span");
+
+    check.className = "check";
+
+    check.textContent = "✓";
+
+    button.append(image, name, check);
+
+    button.onclick = callback;
+
+    document.getElementById("items")
+        .appendChild(button);
+
+}
+
+function toggleSelection(key, value) {
+
+    const index = answers[key].indexOf(value);
+
+    if (index >= 0) {
+
+        answers[key].splice(index, 1);
+
+    } else {
+
+        answers[key].push(value);
+
+    }
+
+}
+
+function addSkipButton(key) {
+
+    const button = document.createElement("button");
+
+    button.className = "skip";
+
+    button.textContent = "No, thanks";
+
+    button.onclick = () => {
+
+        answers[key] = [];
+
+        goNext();
+
+    };
+
+    content.appendChild(button);
+
+}
+
+// Message
+
+function showMessage() {
+
+    content.innerHTML = `
+        <div class="big-emoji">💌</div>
+
+        <h2>Anything else you'd like?</h2>
+
+        <p class="subtitle">
+            Leave me a little message.
+        </p>
+
+        <textarea id="message"
+            placeholder="Write something..."></textarea>
+    `;
+
+    const message = document.getElementById("message");
+
+    message.value = answers.message;
+
+    message.oninput = () => {
+
+        answers.message = message.value;
+
+    };
+
+}
+
+// Summary
+
+function showSummary() {
+
+    content.innerHTML = `
+        <div class="big-emoji">💚</div>
+
+        <h1>Our Doomsday date!</h1>
+
+        <p class="subtitle">
+            Review your choices before confirming.
+        </p>
+
+        <div id="summary"></div>
+    `;
+
+    const details = [
+        ["🎬 Cinema", "cinema", 2],
+        ["📅 Date", "date", 3],
+        ["🕒 Time", "time", 4],
+        ["🥤 Drinks", "drinks", 5],
+        ["🍿 Popcorn", "popcorn", 6],
+        ["🌭 Snacks", "snacks", 7],
+        ["🍫 Chocolates", "chocolates", 8],
+        ["✨ After the movie", "after", 9],
+        ["💌 Message", "message", 10]
+    ];
+
+    details.forEach(([label, key, step]) => {
+
+        const row = document.createElement("div");
+
+        row.className = "summary-row";
+
+        const title = document.createElement("strong");
+
+        title.textContent = label;
+
+        const value = document.createElement("span");
+
+        value.textContent = Array.isArray(answers[key])
+            ? answers[key].join(", ") || "None"
+            : answers[key] || "Not specified";
+
+        const edit = document.createElement("button");
+
+        edit.className = "edit-btn";
+
+        edit.textContent = "Edit ✎";
+
+        edit.onclick = () => {
+
+            editing = true;
+
+            currentStep = step;
+
+            render();
+
+        };
+
+        row.append(title, value, edit);
+
+        document.getElementById("summary")
+            .appendChild(row);
+
+    });
+
+    nextBtn.textContent = "Confirm our date 💚";
+
+}
+
+// Navigation
+
+function goNext() {
+
+    if (declined) return;
+
+    if (nextBtn.disabled) return;
+
+    if (editing) {
+
+        editing = false;
+
+        currentStep = steps.length - 1;
+
+        render();
+
+        return;
+
+    }
+
+    if (currentStep === steps.length - 1) {
+
+        finish();
+
+        return;
+
+    }
+
+    currentStep++;
+
+    render();
+
+}
+
+nextBtn.onclick = goNext;
+
+backBtn.onclick = () => {
+
+    if (editing) {
+
+        editing = false;
+
+        currentStep = steps.length - 1;
+
+    } else if (currentStep > 0) {
+
+        currentStep--;
+
+    }
+
+    render();
+
+};
+
+// Final confirmation
+
+function finish() {
+
+    navigation.hidden = true;
+
+    celebrate();
+
+    content.innerHTML = `
+        <div class="big-emoji">💚</div>
+
+        <h1>It's a Doomsday date!</h1>
+
+        <p>Our mission is officially confirmed.</p>
+
+        <p>I can't wait to watch it with you.</p>
+
+        <img
+            class="poster"
+            src="assets/images/doomsday.webp"
+            alt="Avengers: Doomsday">
+
+        <p class="subtitle">
+            Whatever it takes.
+        </p>
+
+        <p class="subtitle">
+            Preview mode — email not sent yet.
+        </p>
+    `;
+
+    console.log("Movie date:", answers);
+
+}
+
+// Celebration
+
 function celebrate() {
+
+    if (window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches) return;
 
     const container = document.getElementById("confetti");
 
     const colors = [
-        "#82df65",
+        "#8bea79",
         "#ffffff",
-        "#387d45",
-        "#c0c0c0",
-        "#d4ffba"
+        "#3d8849",
+        "#c0c0c0"
     ];
 
     for (let i = 0; i < 90; i++) {
@@ -146,21 +761,21 @@ function celebrate() {
 
         particle.className = "particle";
 
-        particle.style.left = Math.random() * 100 + "%";
+        particle.style.left =
+            `${Math.random() * 100}%`;
 
         particle.style.background =
             colors[Math.floor(Math.random() * colors.length)];
 
         particle.style.animationDuration =
-            2 + Math.random() * 3 + "s";
-
-        particle.style.animationDelay =
-            Math.random() * 0.8 + "s";
+            `${2 + Math.random() * 3}s`;
 
         container.appendChild(particle);
 
-        setTimeout(() => particle.remove(), 6000);
+        setTimeout(() => particle.remove(), 5500);
 
     }
 
 }
+
+render();
