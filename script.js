@@ -705,38 +705,100 @@ backBtn.onclick = () => {
 
 // Final confirmation
 
-function finish() {
 
-    navigation.hidden = true;
+async function finish() {
 
-    celebrate();
+    nextBtn.disabled = true;
+    backBtn.disabled = true;
 
-    content.innerHTML = `
-        <div class="big-emoji">💚</div>
+    nextBtn.textContent = "Sending... 💌";
 
-        <h1>It's a Doomsday date!</h1>
+    const data = {
 
-        <p>Our mission is officially confirmed.</p>
+        _subject: "It's a Doomsday Date! 💚",
 
-        <p>I can't wait to watch it with you.</p>
+        Invitation: "Accepted",
+        Movie: "Avengers: Doomsday",
 
-        <img
-            class="poster"
-            src="assets/images/doomsday.webp"
-            alt="Avengers: Doomsday">
+        Cinema: answers.cinema,
+        Date: answers.date,
+        Time: answers.time,
 
-        <p class="subtitle">
-            Whatever it takes.
-        </p>
+        Drinks: answers.drinks.join(", ") || "None",
+        Popcorn: answers.popcorn.join(", ") || "None",
+        Snacks: answers.snacks.join(", ") || "None",
+        Chocolates: answers.chocolates.join(", ") || "None",
 
-        <p class="subtitle">
-            Preview mode — email not sent yet.
-        </p>
-    `;
+        After_movie: answers.after.join(", ") || "None",
 
-    console.log("Movie date:", answers);
+        Message: answers.message || "No message"
+
+    };
+
+    try {
+
+        const response = await fetch(
+            "https://formspree.io/f/mrpkengb",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+
+                body: JSON.stringify(data)
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Submission failed");
+        }
+
+        navigation.hidden = true;
+
+        celebrate();
+
+        content.innerHTML = `
+            <div class="big-emoji">💚</div>
+
+            <h1>It's a Doomsday date!</h1>
+
+            <p>Our mission is officially confirmed.</p>
+
+            <p>I can't wait to watch it with you.</p>
+
+            <img
+                class="poster"
+                src="assets/images/doomsday.webp"
+                alt="Avengers: Doomsday">
+
+                <p class="subtitle">
+                    Review your choices before confirming.
+                    Your answers will be sent to me
+                    so I can plan our date. 💚
+                </p>
+
+            <p>See you soon! 💚</p>
+        `;
+
+    } catch (error) {
+
+        console.error(error);
+
+        nextBtn.disabled = false;
+        backBtn.disabled = false;
+
+        nextBtn.textContent = "Try again 💌";
+
+        alert(
+            "Something went wrong. Please try again."
+        );
+
+    }
 
 }
+
 
 // Celebration
 
