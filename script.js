@@ -140,7 +140,7 @@ function render() {
                     "Get some ice cream 🍦",
                     "Grab a coffee ☕",
                     "Go for a walk 🌙",
-                    "Whatever you want 💚"
+                    "Whatever you want ⚡"
                 ],
                 true
             );
@@ -180,7 +180,7 @@ function showInvitation() {
         <div class="invitation-buttons"
              style="min-height: 200px;">
 
-            <button id="yes-btn">Yes! 💚</button>
+            <button id="yes-btn">Yes! ⚡</button>
 
             <button id="no-btn">No</button>
 
@@ -206,22 +206,22 @@ function showInvitation() {
     const noBtn = document.getElementById("no-btn");
 
     const messages = [
-        "Are you sure? 🥺",
-        "Really sure?",
-        "Are you 100% sure?",
-        "But it's Avengers! 😭",
-        "What about our movie date? 🍿",
-        "It would be fun!",
-        "In another universe, you said yes!",
-        "Imagine us at the movies! 🎬",
-        "The multiverse needs us!",
-        "Plot twist: it's a yes! 👀",
-        "We could be an amazing team!",
-        "Avengers, assemble! 💚",
-        "One more chance?",
-        "Maybe in another timeline?",
-        "Is that your final answer?"
-    ];
+    "Are you sure? 👀",
+    "Really sure?",
+    "Are you 100% sure?",
+    "But it's Avengers! 🎬",
+    "What about the popcorn? 🍿",
+    "It would be fun!",
+    "In another universe, you said yes!",
+    "Imagine the post-credit scenes!",
+    "The multiverse needs us! 🌌",
+    "An unexpected plot twist?",
+    "This is our next mission! 🛡️",
+    "Avengers, assemble! ⚡",
+    "One more chance?",
+    "Maybe in another timeline? 🌀",
+    "Is that your final answer?"
+];
 
     noBtn.onclick = () => {
 
@@ -314,7 +314,7 @@ function declineInvitation() {
         </p>
 
         <button id="send-decline">
-            Send my answer 💌
+            Send my answer 📩
         </button>
 
         <br>
@@ -362,7 +362,7 @@ async function sendDecline(reason) {
     sendBtn.disabled = true;
     skipBtn.disabled = true;
 
-    status.textContent = "Sending your answer... 💌";
+    status.textContent = "Sending your answer... 📩";
 
     const data = {
 
@@ -403,9 +403,9 @@ async function sendDecline(reason) {
 
         content.innerHTML = `
 
-            <div class="big-emoji">💚</div>
+            <div class="big-emoji">⚡</div>
 
-            <h1>Thank you for everything!</h1>
+            <h1>Thanks for answering!</h1>
 
             <p>
                 Thank you for taking the time to answer.
@@ -430,7 +430,7 @@ async function sendDecline(reason) {
             </p>
 
             <p class="subtitle">
-                Take care! 💚
+                Take care! ⚡
             </p>
 
         `;
@@ -453,11 +453,11 @@ async function sendDecline(reason) {
 function showAccepted() {
 
     content.innerHTML = `
-        <div class="big-emoji">💚</div>
+        <div class="big-emoji">⚡</div>
 
         <h1>I knew you'd say yes!</h1>
 
-        <p>Now, let's plan our movie date.</p>
+        <p>Now, let's plan our movie outing.</p>
 
         <p class="subtitle">
             You choose. I'll take care of the rest.
@@ -735,7 +735,7 @@ function addSkipButton(key) {
 function showMessage() {
 
     content.innerHTML = `
-        <div class="big-emoji">💌</div>
+        <div class="big-emoji">📩</div>
 
         <h2>Anything else you'd like?</h2>
 
@@ -764,9 +764,9 @@ function showMessage() {
 function showSummary() {
 
     content.innerHTML = `
-        <div class="big-emoji">💚</div>
+        <div class="big-emoji">⚡</div>
 
-        <h1>Our Doomsday date!</h1>
+        <h1>Our Doomsday mission!</h1>
 
         <p class="subtitle">
             Review your choices before confirming.
@@ -784,7 +784,7 @@ function showSummary() {
         ["🌭 Snacks", "snacks", 7],
         ["🍫 Chocolates", "chocolates", 8],
         ["✨ After the movie", "after", 9],
-        ["💌 Message", "message", 10]
+        ["📩 Message", "message", 10]
     ];
 
     details.forEach(([label, key, step]) => {
@@ -826,7 +826,7 @@ function showSummary() {
 
     });
 
-    nextBtn.textContent = "Confirm our date 💚";
+    nextBtn.textContent = "Confirm our plans ⚡";
 
 }
 
@@ -895,11 +895,11 @@ async function finish() {
     nextBtn.disabled = true;
     backBtn.disabled = true;
 
-    nextBtn.textContent = "Sending... 💌";
+    nextBtn.textContent = "Sending... 📩";
 
     const data = {
 
-        _subject: "Doomsday Invitation - Accepted 💚",
+        _subject: "Doomsday Invitation - Accepted ⚡",
 
         Invitation: "Accepted",
 
@@ -962,9 +962,9 @@ async function finish() {
 
         content.innerHTML = `
 
-            <div class="big-emoji">💚</div>
+            <div class="big-emoji">⚡</div>
 
-            <h1>It's a Doomsday date!</h1>
+            <h1>Mission confirmed!</h1>
 
             <p>
                 Our mission is officially confirmed.
@@ -988,7 +988,7 @@ async function finish() {
             </p>
 
             <p>
-                See you soon! 💚
+                See you soon! ⚡
             </p>
 
         `;
@@ -1000,7 +1000,7 @@ async function finish() {
         nextBtn.disabled = false;
         backBtn.disabled = false;
 
-        nextBtn.textContent = "Try again 💌";
+        nextBtn.textContent = "Try again 📩";
 
         alert(
             "Something went wrong. Please try again."
