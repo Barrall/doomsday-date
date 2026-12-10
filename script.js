@@ -159,6 +159,7 @@ function render() {
 
 // Invitation
 
+
 function showInvitation() {
 
     navigation.hidden = true;
@@ -176,15 +177,21 @@ function showInvitation() {
             would be better with you.
         </p>
 
-        <div class="invitation-buttons">
+        <div class="invitation-buttons"
+             style="min-height: 200px;">
+
             <button id="yes-btn">Yes! 💚</button>
+
             <button id="no-btn">No</button>
+
         </div>
 
         <button class="decline-link" id="decline-btn">
-            Maybe another time
+            No, thanks. Maybe another time.
         </button>
     `;
+
+    noAttempts = 0;
 
     document.getElementById("yes-btn").onclick = () => {
 
@@ -198,13 +205,25 @@ function showInvitation() {
 
     const noBtn = document.getElementById("no-btn");
 
-    noBtn.onclick = () => {
+    const messages = [
+        "Are you sure? 🥺",
+        "Really sure?",
+        "Are you 100% sure?",
+        "But it's Avengers! 😭",
+        "What about our movie date? 🍿",
+        "It would be fun!",
+        "In another universe, you said yes!",
+        "Imagine us at the movies! 🎬",
+        "The multiverse needs us!",
+        "Plot twist: it's a yes! 👀",
+        "We could be an amazing team!",
+        "Avengers, assemble! 💚",
+        "One more chance?",
+        "Maybe in another timeline?",
+        "Is that your final answer?"
+    ];
 
-        const messages = [
-            "Are you sure?",
-            "Really?",
-            "Think again!"
-        ];
+    noBtn.onclick = () => {
 
         if (noAttempts >= messages.length) {
 
@@ -219,16 +238,38 @@ function showInvitation() {
         const area = noBtn.parentElement;
 
         noBtn.style.position = "absolute";
+        noBtn.style.maxWidth = "100%";
+        noBtn.style.whiteSpace = "normal";
+        noBtn.style.transition = "left 0.25s, top 0.25s";
 
         const maxX = Math.max(
             0,
             area.clientWidth - noBtn.offsetWidth
         );
 
-        noBtn.style.left =
-            `${noAttempts % 2 === 0 ? maxX : 0}px`;
+        const maxY = Math.max(
+            0,
+            area.clientHeight - noBtn.offsetHeight
+        );
 
-        noBtn.style.top = "65px";
+        const minY = Math.min(70, maxY);
+
+        const positions = [
+            [maxX, maxY],
+            [0, minY],
+            [maxX, minY],
+            [0, maxY],
+            [maxX / 2, maxY],
+            [maxX, (minY + maxY) / 2],
+            [0, (minY + maxY) / 2]
+        ];
+
+        const [x, y] = positions[
+            noAttempts % positions.length
+        ];
+
+        noBtn.style.left = `${x}px`;
+        noBtn.style.top = `${y}px`;
 
         noAttempts++;
 
@@ -239,6 +280,7 @@ function showInvitation() {
 
 }
 
+
 function declineInvitation() {
 
     declined = true;
@@ -246,28 +288,167 @@ function declineInvitation() {
     navigation.hidden = true;
 
     content.innerHTML = `
-        <div class="big-emoji">💚</div>
+
+        <div class="big-emoji">🥹</div>
 
         <h1>No worries!</h1>
 
-        <p>Maybe another time.</p>
+        <p>
+            I understand. Maybe another time.
+        </p>
 
-        <button id="restart-btn">Start again</button>
+        <h2>Would you like to tell me why?</h2>
+
+        <textarea
+            id="decline-message"
+            maxlength="2000"
+            placeholder="You can be honest with me...">
+        </textarea>
+
+        <p class="subtitle">
+            It's completely optional. No pressure.
+        </p>
+
+        <p class="subtitle">
+            Your response will be sent to me.
+        </p>
+
+        <button id="send-decline">
+            Send my answer 💌
+        </button>
+
+        <br>
+
+        <button id="skip-decline" class="skip">
+            Send without a message
+        </button>
+
+        <p id="decline-status" role="status"></p>
+
     `;
 
-    document.getElementById("restart-btn").onclick = () => {
+    document.getElementById("send-decline").onclick = () => {
 
-        declined = false;
+        const reason = document
+            .getElementById("decline-message")
+            .value.trim();
 
-        currentStep = 0;
+        sendDecline(reason);
 
-        noAttempts = 0;
+    };
 
-        render();
+    document.getElementById("skip-decline").onclick = () => {
+
+        sendDecline("");
 
     };
 
 }
+
+
+async function sendDecline(reason) {
+
+    const sendBtn =
+        document.getElementById("send-decline");
+
+    const skipBtn =
+        document.getElementById("skip-decline");
+
+    const status =
+        document.getElementById("decline-status");
+
+    if (sendBtn.disabled) return;
+
+    sendBtn.disabled = true;
+    skipBtn.disabled = true;
+
+    status.textContent = "Sending your answer... 💌";
+
+    const data = {
+
+        _subject: "Doomsday Invitation - Declined",
+
+        Invitation: "Declined",
+
+        Movie: "Avengers: Doomsday",
+
+        Response: "No",
+
+        Reason: reason || "No reason provided"
+
+    };
+
+    try {
+
+        const response = await fetch(
+
+            "https://formspree.io/f/mrpkengb",
+
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+
+                body: JSON.stringify(data)
+            }
+
+        );
+
+        if (!response.ok) {
+            throw new Error("Submission failed");
+        }
+
+        content.innerHTML = `
+
+            <div class="big-emoji">💚</div>
+
+            <h1>Thank you for everything!</h1>
+
+            <p>
+                Thank you for taking the time to answer.
+            </p>
+
+            <p>
+                I hope we can share another
+                adventure someday.
+            </p>
+
+            <img
+                class="poster"
+                src="assets/images/doomsday.webp"
+                alt="Avengers: Doomsday">
+
+            <p style="
+                color: #8bea79;
+                font-style: italic;
+                font-size: 18px;
+            ">
+                Maybe in another timeline...
+            </p>
+
+            <p class="subtitle">
+                Take care! 💚
+            </p>
+
+        `;
+
+    } catch (error) {
+
+        console.error(error);
+
+        status.textContent =
+            "Something went wrong. Please try again.";
+
+        sendBtn.disabled = false;
+        skipBtn.disabled = false;
+
+    }
+
+}
+
 
 function showAccepted() {
 
@@ -706,7 +887,10 @@ backBtn.onclick = () => {
 // Final confirmation
 
 
+
 async function finish() {
+
+    if (nextBtn.disabled) return;
 
     nextBtn.disabled = true;
     backBtn.disabled = true;
@@ -715,30 +899,46 @@ async function finish() {
 
     const data = {
 
-        _subject: "It's a Doomsday Date! 💚",
+        _subject: "Doomsday Invitation - Accepted 💚",
 
         Invitation: "Accepted",
+
         Movie: "Avengers: Doomsday",
 
+        Response: "Yes",
+
         Cinema: answers.cinema,
+
         Date: answers.date,
+
         Time: answers.time,
 
-        Drinks: answers.drinks.join(", ") || "None",
-        Popcorn: answers.popcorn.join(", ") || "None",
-        Snacks: answers.snacks.join(", ") || "None",
-        Chocolates: answers.chocolates.join(", ") || "None",
+        Drinks:
+            answers.drinks.join(", ") || "None",
 
-        After_movie: answers.after.join(", ") || "None",
+        Popcorn:
+            answers.popcorn.join(", ") || "None",
 
-        Message: answers.message || "No message"
+        Snacks:
+            answers.snacks.join(", ") || "None",
+
+        Chocolates:
+            answers.chocolates.join(", ") || "None",
+
+        After_movie:
+            answers.after.join(", ") || "None",
+
+        Message:
+            answers.message || "No message"
 
     };
 
     try {
 
         const response = await fetch(
+
             "https://formspree.io/f/mrpkengb",
+
             {
                 method: "POST",
 
@@ -749,6 +949,7 @@ async function finish() {
 
                 body: JSON.stringify(data)
             }
+
         );
 
         if (!response.ok) {
@@ -760,26 +961,36 @@ async function finish() {
         celebrate();
 
         content.innerHTML = `
+
             <div class="big-emoji">💚</div>
 
             <h1>It's a Doomsday date!</h1>
 
-            <p>Our mission is officially confirmed.</p>
+            <p>
+                Our mission is officially confirmed.
+            </p>
 
-            <p>I can't wait to watch it with you.</p>
+            <p>
+                I can't wait to watch it with you.
+            </p>
 
             <img
                 class="poster"
                 src="assets/images/doomsday.webp"
                 alt="Avengers: Doomsday">
 
-                <p class="subtitle">
-                    Review your choices before confirming.
-                    Your answers will be sent to me
-                    so I can plan our date. 💚
-                </p>
+            <p style="
+                color: #8bea79;
+                font-style: italic;
+                font-size: 18px;
+            ">
+                Whatever it takes.
+            </p>
 
-            <p>See you soon! 💚</p>
+            <p>
+                See you soon! 💚
+            </p>
+
         `;
 
     } catch (error) {
