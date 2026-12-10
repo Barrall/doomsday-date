@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Doomsday Date</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="background"></div>
+    <div id="confetti"></div>
+
+    <main class="card">
+
+        <!-- Invitation -->
+        <section class="step active" id="step-0">
+
+            <img src="assets/images/doomsday.webp"
+                 class="poster"
+                 alt="Avengers Doomsday">
+
+            <p class="eyebrow">A SPECIAL INVITATION</p>
+
+            <h1>Will you watch Avengers: Doomsday with me?</h1>
+
+            <p class="subtitle">
+                Even the end of the world would be better with you.
+            </p>
+
+            <div class="buttons" id="button-area">
+                <button id="yes-btn">Yes! 💚</button>
+                <button id="no-btn">No</button>
+            </div>
+
+            <p id="declined" hidden>
+                No worries! Maybe another time.
+            </p>
+
+        </section>
+
+        <!-- Accepted -->
+        <section class="step" id="step-1">
+
+            <div class="emoji">💚</div>
+
+            <h1>I knew you'd say yes!</h1>
+
+            <p>Now, let's plan our movie date.</p>
+
+            <button onclick="nextStep()">Let's go!</button>
+
+        </section>
+
+        <!-- Date -->
+        <section class="step" id="step-2">
+
+            <div class="emoji">📅</div>
+
+            <h2>When are we going?</h2>
+
+            <button class="option"
+                onclick="choose('date', 'December 18, 2026', this)">
+                Friday, December 18
+            </button>
+
+            <button class="option"
+                onclick="choose('date', 'December 19, 2026', this)">
+                Saturday, December 19
+            </button>
+
+        </section>
+
+        <!-- Time -->
+        <section class="step" id="step-3">
+
+            <div class="emoji">🕒</div>
+
+            <h2>What time works best for you?</h2>
+
+            <button class="option"
+                onclick="choose('time', 'Afternoon', this)">
+                Afternoon ☀️
+            </button>
+
+            <button class="option"
+                onclick="choose('time', 'Evening', this)">
+                Evening 🌆
+            </button>
+
+            <button class="option"
+                onclick="choose('time', 'Night', this)">
+                Night 🌙
+            </button>
+
+        </section>
+
+        <!-- Drinks -->
+        <section class="step" id="step-4">
+
+            <div class="emoji">🥤</div>
+
+            <h2>What would you like to drink?</h2>
+
+            <button class="option"
+                onclick="choose('drink', 'Coca-Cola', this)">
+                Coca-Cola
+            </button>
+
+            <button class="option"
+                onclick="choose('drink', 'Sprite', this)">
+                Sprite
+            </button>
+
+            <button class="option"
+                onclick="choose('drink', 'Water', this)">
+                Water
+            </button>
+
+            <button class="option"
+                onclick="choose('drink', 'Surprise me', this)">
+                Surprise me!
+            </button>
+
+        </section>
+
+        <!-- Snacks -->
+        <section class="step" id="step-5">
+
+            <div class="emoji">🍿</div>
+
+            <h2>What about snacks?</h2>
+
+            <button class="option"
+                onclick="choose('snack', 'Popcorn', this)">
+                Popcorn 🍿
+            </button>
+
+            <button class="option"
+                onclick="choose('snack', 'Nachos', this)">
+                Nachos 🧀
+            </button>
+
+            <button class="option"
+                onclick="choose('snack', 'Chocolate', this)">
+                Chocolate 🍫
+            </button>
+
+            <button class="option"
+                onclick="choose('snack', 'Everything', this)">
+                A little bit of everything!
+            </button>
+
+        </section>
+
+        <!-- After the movie -->
+        <section class="step" id="step-6">
+
+            <div class="emoji">✨</div>
+
+            <h2>What should we do after the movie?</h2>
+
+            <button class="option"
+                onclick="choose('after', 'Dinner', this)">
+                Dinner 🍕
+            </button>
+
+            <button class="option"
+                onclick="choose('after', 'Ice cream', this)">
+                Ice cream 🍦
+            </button>
+
+            <button class="option"
+                onclick="choose('after', 'Go for a walk', this)">
+                Go for a walk 🌙
+            </button>
+
+            <button class="option"
+                onclick="choose('after', 'Whatever you want', this)">
+                Whatever you want 💚
+            </button>
+
+        </section>
+
+        <!-- Message -->
+        <section class="step" id="step-7">
+
+            <div class="emoji">💌</div>
+
+            <h2>Anything else you'd like?</h2>
+
+            <textarea id="message"
+                placeholder="Leave me a little message..."></textarea>
+
+            <button onclick="finish()">Confirm our date</button>
+
+        </section>
+
+        <!-- Final -->
+        <section class="step" id="step-8">
+
+            <div class="emoji">💚</div>
+
+            <h1>It's a Doomsday date!</h1>
+
+            <p>Our mission is officially confirmed.</p>
+
+            <div id="summary"></div>
+
+            <p>See you at the movies!</p>
+
+            <p class="signature">
+                Whatever it takes.
+            </p>
+
+        </section>
+
+        <div class="progress-track">
+            <div id="progress-bar"></div>
+        </div>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
